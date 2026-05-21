@@ -1,0 +1,78 @@
+appId: com.aionmind.app
+productName: Aion Mind
+copyright: Copyright © 2025 Aion Mind
+
+# Where to find built files
+directories:
+  output: release
+  buildResources: resources
+
+# What to include in the package
+files:
+  - dist/**/*
+  - "!dist/**/*.map"
+  - node_modules/**/*
+  - "!node_modules/*/{test,tests,__tests__,spec,specs}/**"
+
+# Extra resources bundled alongside the app
+extraResources:
+  - from: ../web/.next/standalone
+    to: web-standalone
+    filter:
+      - "**/*"
+  - from: ../web/.next/static
+    to: web-standalone/.next/static
+  - from: ../web/public
+    to: web-standalone/public
+
+# Auto-update publish config (GitHub Releases)
+publish:
+  - provider: github
+    owner: aion-mind
+    repo: app
+
+# -------------------------------------------------------
+# Platform targets
+# -------------------------------------------------------
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+  icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  icon: resources/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+  gatekeeperAssess: false
+  notarize: false   # set to true with Apple credentials in CI
+
+dmg:
+  background: resources/dmg-background.png
+  icon: resources/icon.icns
+  iconSize: 80
+  window:
+    width: 600
+    height: 400
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64]
+  icon: resources/icon.png
+  category: Office

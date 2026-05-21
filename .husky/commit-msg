@@ -1,0 +1,3 @@
+# Commit message validation is disabled for local development.
+# Plain messages like "first commit" and "second commit" are allowed.
+exit 0

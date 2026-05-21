@@ -4,12 +4,11 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
+    projectService: true,
+    tsconfigRootDir: process.cwd(),
   },
   plugins: ['@typescript-eslint', 'import'],
-  extends: [
-    'eslint:recommended',
-    'plugin:@typescript-eslint/recommended-type-checked',
-  ],
+  extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended-type-checked'],
   rules: {
     // No 'any' — use 'unknown' and narrow
     '@typescript-eslint/no-explicit-any': 'error',
@@ -25,23 +24,19 @@ module.exports = {
         patterns: [
           {
             group: ['@anthropic-ai/sdk', '@ai-sdk/anthropic'],
-            message:
-              'Import from lib/ai/index instead of calling providers directly.',
+            message: 'Import from lib/ai/index instead of calling providers directly.',
           },
           {
             group: ['openai', '@ai-sdk/openai'],
-            message:
-              'Import from lib/ai/index instead of calling providers directly.',
+            message: 'Import from lib/ai/index instead of calling providers directly.',
           },
           {
             group: ['@google/generative-ai', '@ai-sdk/google'],
-            message:
-              'Import from lib/ai/index instead of calling providers directly.',
+            message: 'Import from lib/ai/index instead of calling providers directly.',
           },
           {
             group: ['groq-sdk', '@ai-sdk/groq'],
-            message:
-              'Import from lib/ai/index instead of calling providers directly.',
+            message: 'Import from lib/ai/index instead of calling providers directly.',
           },
         ],
       },

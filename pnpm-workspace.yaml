@@ -4,5 +4,6 @@ packages:
 
 onlyBuiltDependencies:
   - esbuild
+  - electron
   - sharp
   - unrs-resolver

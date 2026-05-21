@@ -1,14 +1,20 @@
-"""Aion Mind Orchestrator — FastAPI entry point."""
+"""Aion Mind Orchestrator - FastAPI entry point."""
 
-import structlog
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routes import health
+from .routes import health, routing
 
-logger = structlog.get_logger()
+try:
+    import structlog
+
+    logger = structlog.get_logger()
+except ModuleNotFoundError:
+    import logging
+
+    logger = logging.getLogger("aion-mind-orchestrator")
 
 app = FastAPI(
     title="Aion Mind Orchestrator",
@@ -26,11 +32,12 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(routing.router)
 
 
 @app.on_event("startup")
 async def startup() -> None:
-    logger.info("orchestrator.startup", version="0.0.1", env=settings.environment)
+    logger.info("orchestrator.startup", extra={"version": "0.0.1", "env": settings.environment})
 
 
 if __name__ == "__main__":

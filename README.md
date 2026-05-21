@@ -2,33 +2,44 @@
 
 > One mind. Every model.
 
-Aion Mind is a premium AI super-app that routes your queries to the best available model automatically — while remembering you across sessions.
+Aion Mind is a premium AI super-app that routes your queries to the best available model — Claude, GPT-4, Gemini, Copilot, Llama — while remembering you across sessions.
+
+**Current target: Desktop (Electron). Web deployment follows.**
 
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                      User Browser                        │
-│              Next.js 15 (Vercel) — apps/web              │
-└────────────────────────┬────────────────────────────────┘
-                         │ API calls + SSE streaming
-┌────────────────────────▼────────────────────────────────┐
-│           Next.js Route Handlers (/api/*)                 │
-│      Auth (Clerk) · Rate Limit (Upstash) · Billing       │
-└────────────────────────┬────────────────────────────────┘
-                         │ HTTP
-┌────────────────────────▼────────────────────────────────┐
-│        Python FastAPI Orchestrator (Railway)              │
-│   Intent Classifier · Prompt Enhancer · Memory Engine    │
-└──────┬──────────┬────────────┬───────────┬──────────────┘
+┌─────────────────────────────────────────────────┐
+│            Electron Desktop App                  │
+│  ┌─────────────────────────────────────────┐    │
+│  │   Renderer: Next.js 15 (React 19)       │    │
+│  │   (same codebase ships to web later)    │    │
+│  └──────────────┬──────────────────────────┘    │
+│                 │ IPC (contextBridge)            │
+│  ┌──────────────▼──────────────────────────┐    │
+│  │   Main Process (Node.js)                │    │
+│  │   Window · Tray · Menu · Auto-update    │    │
+│  └─────────────────────────────────────────┘    │
+└──────────────────┬──────────────────────────────┘
+                   │ HTTP / SSE streaming
+┌──────────────────▼──────────────────────────────┐
+│         Next.js Route Handlers (/api/*)           │
+│   Auth · Rate Limit · Credit Billing             │
+└──────────────────┬──────────────────────────────┘
+                   │ HTTP
+┌──────────────────▼──────────────────────────────┐
+│       Python FastAPI Orchestrator                 │
+│  Intent Classifier · Enhancer · Memory Engine    │
+└──────┬──────────┬────────────┬──────────────────┘
        │          │            │           │
   Anthropic    OpenAI       Google       Groq
-  (Claude)    (GPT-4o)    (Gemini)    (Llama 3)
+  (Claude)    (GPT-4o)    (Gemini)   (Llama 3)
 ```
 
 **Data stores:**
+
 - **PostgreSQL** (Supabase) — users, conversations, messages, billing ledger
 - **pgvector** — user memory embeddings
 - **Upstash Redis** — rate limits, idempotency keys, hot cache
@@ -41,7 +52,8 @@ Aion Mind is a premium AI super-app that routes your queries to the best availab
 ```
 aion-mind/
 ├── apps/
-│   ├── web/           # Next.js 15 frontend + API routes
+│   ├── desktop/       # Electron main process + packaging config
+│   ├── web/           # Next.js 15 renderer (shared with web deployment)
 │   └── orchestrator/  # Python FastAPI AI routing service
 ├── packages/
 │   ├── shared/        # Shared TypeScript types + Zod schemas
@@ -67,16 +79,40 @@ aion-mind/
 pnpm install
 ```
 
-### Development
+### Run Desktop App (development)
 
 ```bash
-pnpm dev          # starts web + orchestrator concurrently
+# From apps/desktop — starts Next.js + Electron together
+cd apps/desktop
+pnpm dev
 ```
 
-### Other commands
+This will:
+
+1. Start the Next.js dev server on port 3000
+2. Wait for it to be ready
+3. Launch Electron pointing to `http://localhost:3000`
+
+### Run Web Only (browser)
 
 ```bash
-pnpm build        # production build
+cd apps/web
+pnpm dev
+# Open http://localhost:3000
+```
+
+### Build Desktop Installer
+
+```bash
+cd apps/desktop
+pnpm build:win    # Windows NSIS installer
+pnpm build:mac    # macOS DMG
+pnpm build:linux  # Linux AppImage + deb
+```
+
+### Other commands (from repo root)
+
+```bash
 pnpm typecheck    # TypeScript check across all packages
 pnpm lint         # ESLint across all packages
 pnpm test         # run all tests
@@ -91,15 +127,23 @@ Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in your keys.
 
 **Never commit `.env` files or API keys to git.**
 
+Key services needed:
+| Service | Purpose | Free tier |
+|---------|---------|-----------|
+| [Clerk](https://clerk.com) | Auth | ✅ |
+| [Supabase](https://supabase.com) | PostgreSQL + pgvector | ✅ |
+| [Anthropic](https://console.anthropic.com) | Claude models | Pay-as-you-go |
+| [Upstash](https://upstash.com) | Redis rate limiting | ✅ |
+
 ---
 
 ## Phases
 
-| Phase | Status | Description |
-|-------|--------|-------------|
-| 0 | 🔨 In Progress | Foundation: monorepo, DB schema, provider abstraction |
-| 1 | ⬜ Pending | Single-provider MVP: chat UI + streaming + billing |
-| 2 | ⬜ Pending | Multi-provider + modes + file uploads |
-| 3 | ⬜ Pending | Intent router + prompt enhancer |
-| 4 | ⬜ Pending | Memory engine |
-| 5+ | ⬜ Pending | Specialized workspaces |
+| Phase | Status      | Description                                           |
+| ----- | ----------- | ----------------------------------------------------- |
+| 0     | ✅ Complete | Foundation: monorepo, DB schema, provider abstraction |
+| 1     | 🔨 Next     | Chat UI + streaming + Stripe billing                  |
+| 2     | ⬜          | Multi-provider + modes + file uploads                 |
+| 3     | ⬜          | Intent router + prompt enhancer                       |
+| 4     | ⬜          | Memory engine (pgvector)                              |
+| 5+    | ⬜          | Specialized workspaces + web deployment               |
